@@ -21,6 +21,28 @@ export interface HeartbeatStream {
   peers?: Record<string, HeartbeatPeer>;
 }
 
+/** What a node tells of the last message it got from a peer (daemon.heartbeat.last_messages). */
+export interface HeartbeatLastMessage {
+  from: string;
+  /** The data format level the peer says, 0 when not known yet. */
+  data_compat?: number;
+  /** The node ignores the data of the peer, of another data format level: its values are the last applied. */
+  is_ignored?: boolean;
+}
+
+/**
+ * The peers whose data `node` ignores, of another data format level than its own,
+ * as its last messages say: their status, monitor and instances are the last
+ * applied, stale while they are ignored, as `om mon` says "ignored" of them.
+ */
+export function ignoredPeers(
+  heartbeatStatus: Record<string, { last_messages?: HeartbeatLastMessage[] } | undefined>,
+  node: string | undefined,
+): Set<string> {
+  if (!node) return new Set();
+  return new Set((heartbeatStatus[node]?.last_messages ?? []).filter((m) => m?.is_ignored === true).map((m) => m.from));
+}
+
 export interface MeshLink {
   /** Unique in the mesh: the stream of a node toward a peer. */
   key: string;

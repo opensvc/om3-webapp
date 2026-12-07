@@ -62,7 +62,7 @@ describe('ObjectStatus', () => {
 
     afterEach(() => {
         localStorage.clear();
-        useMenuState.setState({nodeStatus: {}});
+        useMenuState.setState({nodeStatus: {}, clusterStatus: null});
     });
 
     test('reads the object and shows its status board, its stream claimed while shown', async () => {
@@ -454,13 +454,18 @@ describe('ObjectStatus', () => {
         expect(within(screen.getByRole('rowheader', {name: /volume#1$/})).queryByRole('button')).toBeNull();
     });
 
-    test('says the agents incompatible when the nodes the menu stream names differ in compat', async () => {
+    test('says the data format levels differ when the cluster status of the menu stream says so, whatever the compat of the nodes', async () => {
+        const note = /^the nodes run different data format levels/;
         answer(dns);
-        useMenuState.setState({nodeStatus: {dev3n1: {compat: 12}, dev3n2: {compat: 13}}});
+        // The compat of the node status, the object kinds a node knows, differs during an upgrade: no note.
+        useMenuState.setState({nodeStatus: {dev3n1: {compat: 12}, dev3n2: {compat: 13}}, clusterStatus: {is_compat: true}});
         render(<ObjectStatus path="system/svc/dns"/>);
-        expect(await screen.findByText('the nodes run incompatible agent versions')).toBeInTheDocument();
-        act(() => useMenuState.setState({nodeStatus: {dev3n1: {compat: 13}, dev3n2: {compat: 13}}}));
-        await waitFor(() => expect(screen.queryByText('the nodes run incompatible agent versions')).toBeNull());
+        await screen.findByRole('table');
+        expect(screen.queryByText(note)).toBeNull();
+        act(() => useMenuState.setState({clusterStatus: {is_compat: false}}));
+        expect(await screen.findByText(note)).toBeInTheDocument();
+        act(() => useMenuState.setState({clusterStatus: null}));
+        await waitFor(() => expect(screen.queryByText(note)).toBeNull());
     });
 
     test('marks the frozen nodes the stream of the menu names', async () => {

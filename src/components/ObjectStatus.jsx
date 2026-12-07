@@ -171,20 +171,20 @@ const ObjectStatus = ({path, onOrchestrationLogs, linkNode, linkResource, openCe
         refresh();
     }, [objectStatus, instances, configs, monitors, refresh]);
 
-    // What the board tells of the nodes, live, from the node status the stream of
-    // the menu keeps (NodeStatusUpdated): their freeze, and whether their agents
-    // are compatible, as the daemon tells it, all of the same compat. The menu
-    // reads that stream while it is shown, as with every view of an object: a
-    // board shown without it tells no node frozen and the agents compatible.
+    // What the board tells of the nodes, live, from the stream of the menu: their
+    // freeze (NodeStatusUpdated), and whether they exchange their data, all of a
+    // same data format level, as the cluster status says it (ClusterStatusUpdated).
+    // Not the compat of the node status: the level of the object kinds a node
+    // knows, which differs while an upgrade adds kinds, the nodes still exchanging
+    // their data. The menu reads that stream while it is shown, as with every view
+    // of an object: a board shown without it tells no node frozen and the nodes
+    // compatible.
     const nodeStatus = useMenuState((s) => s.nodeStatus);
     const frozenSet = useMemo(
         () => new Set(Object.entries(nodeStatus ?? {}).filter(([, status]) => isFrozen(status)).map(([node]) => node)),
         [nodeStatus]
     );
-    const isCompat = useMemo(
-        () => new Set(Object.values(nodeStatus ?? {}).map((status) => status?.compat).filter((compat) => compat !== undefined)).size <= 1,
-        [nodeStatus]
-    );
+    const isCompat = useMenuState((s) => s.clusterStatus?.is_compat !== false);
 
     const board = useMemo(
         () => (digest === null ? null : buildBoard({...digest, frozenNodes: frozenSet, isCompat})),

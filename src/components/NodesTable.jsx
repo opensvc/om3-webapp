@@ -1,6 +1,8 @@
 import React, {useEffect, useLayoutEffect, useRef, useState, useMemo} from "react";
 import {useSearchParams} from "react-router-dom";
 import {useApiNode} from "../hooks/useApiNode";
+import {useMenuState} from "../hooks/useSidebarAlerts";
+import {ignoredPeers} from "../app/heartbeat-mesh";
 import {retainEventReception} from "../eventSourceManager";
 import useEventStore from "../hooks/useEventStore.js";
 import {useClusterNodeOrder} from "../hooks/useClusterNodeOrder";
@@ -74,6 +76,10 @@ const NodesTable = () => {
     const nodeStatus = useEventStore((state) => state.nodeStatus);
     const nodeStats = useEventStore((state) => state.nodeStats);
     const nodeMonitor = useEventStore((state) => state.nodeMonitor);
+    // The nodes whose data the node answering the API ignores, of another data
+    // format level: their values are stale, said by their state.
+    const heartbeatStatus = useMenuState((s) => s.heartbeatStatus);
+    const ignored = useMemo(() => ignoredPeers(heartbeatStatus ?? {}, apiNode), [heartbeatStatus, apiNode]);
 
     const [selectedNodes, setSelectedNodes] = useState([]);
     useShareCheckedRows("nodes", selectedNodes);
@@ -474,6 +480,7 @@ const NodesTable = () => {
                                 stats={nodeStats[nodename]}
                                 status={nodeStatus[nodename]}
                                 monitor={nodeMonitor[nodename]}
+                                ignored={ignored.has(nodename)}
                                 info={nodeInfo[nodename]}
                                 isSelected={selectedNodes.includes(nodename)}
                                 daemonNodename={apiNode}

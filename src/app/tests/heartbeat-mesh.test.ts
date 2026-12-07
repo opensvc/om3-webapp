@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { CENTRE_CLEAR, DIRECTION_OFFSET, MAX_LABEL, MIN_BEND, SMALL_GAP, groupState, meshLayout, meshLinks, meshNodes, nodeLabel, nodeWidth } from "../heartbeat-mesh";
+import { CENTRE_CLEAR, DIRECTION_OFFSET, MAX_LABEL, MIN_BEND, SMALL_GAP, groupState, ignoredPeers, meshLayout, meshLinks, meshNodes, nodeLabel, nodeWidth } from "../heartbeat-mesh";
 
 /** The circle of a line of the mesh, "M x y A r r 0 large sweep x y": its centre, radius, start angle and sweep. */
 const arcOf = (path: string) => {
@@ -46,6 +46,23 @@ const STATUS = {
     ],
   },
 };
+
+describe("ignoredPeers", () => {
+  test("the peers whose data the node ignores, as its last messages say", () => {
+    const heartbeatStatus = {
+      n1: { last_messages: [
+        { from: "n1", data_compat: 1 },
+        { from: "n2", data_compat: 0 },
+        { from: "n3", data_compat: 2, is_ignored: true },
+      ] },
+      n3: { last_messages: [{ from: "n1", data_compat: 1, is_ignored: true }] },
+    };
+    expect([...ignoredPeers(heartbeatStatus, "n1")]).toEqual(["n3"]);
+    expect([...ignoredPeers(heartbeatStatus, "n3")]).toEqual(["n1"]);
+    expect(ignoredPeers(heartbeatStatus, "n2").size).toBe(0);
+    expect(ignoredPeers(heartbeatStatus, undefined).size).toBe(0);
+  });
+});
 
 describe("meshLinks", () => {
   test("a link per stream of each node toward each peer, from the sender to the receiver", () => {

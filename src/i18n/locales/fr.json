@@ -1534,6 +1534,7 @@
       "select": "Sélectionner le nœud {{node}}",
       "connected": "Connecté à ce nœud",
       "versionDiff": "Agent {{version}}, la plupart des nœuds sont en {{common}}",
+      "ignored": "ignoré",
       "overloaded": "Surchargé : mémoire ou swap sous son minimum",
       "booted": "démarré",
       "updated": "mis à jour"
@@ -2208,7 +2209,7 @@
       "mixedDown": "{{rids}} down",
       "mixedWarn": "{{rids}} warn",
       "mixedUnsynced": "{{rids}} down, les données non répliquées",
-      "incompatible": "les nœuds exécutent des versions d'agent incompatibles",
+      "incompatible": "les nœuds ont des niveaux de format de données différents : les données des nœuds d'un autre niveau sont ignorées, leurs valeurs ne sont plus à jour",
       "noMonitor": "aucun moniteur d'instance : le démon est arrêté, ou n'a pas commencé à surveiller l'instance",
       "gaveUp": "{{state}} : l'orchestration a abandonné, réinitialisez l'instance pour réessayer",
       "frozen": "le démon ne prend aucune initiative sur l'instance",
@@ -2263,7 +2264,7 @@
       "frozen": "gelé",
       "mixed-frozen": "partiellement gelé",
       "non-optimal-placement": "placement non optimal",
-      "incompatible-versions": "versions d'agent incompatibles"
+      "incompatible-versions": "niveaux de format de données différents"
     },
     "marks": {
       "overallWarn": "des ressources en warn",
@@ -3464,7 +3465,7 @@
       "collectorErrors": "Avec des erreurs.",
       "unlinked": "Pas de lien sur {{nodes}}.",
       "agent": "Agent",
-      "incompatible": "versions incompatibles",
+      "incompatible": "niveaux de format de données différents : les données des nœuds d'un autre niveau sont ignorées",
       "identity": "Env",
       "copyId": "Copier l'id du cluster",
       "ca": "AC",

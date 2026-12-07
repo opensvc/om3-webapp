@@ -251,7 +251,7 @@ export interface Digest {
   object: ObjectData;
   /** The nodes frozen, as the cluster status says. */
   frozenNodes?: ReadonlySet<string>;
-  /** Whether the nodes run compatible agent versions; true when unknown. */
+  /** Whether the nodes run a same data format level, as the cluster status says; true when unknown. */
   isCompat?: boolean;
 }
 
@@ -911,7 +911,7 @@ export function buildBoard(digest: Digest): Board {
     }
     for (const [text, { say, about }] of byText) add("warn", "overall", about, { text, say });
   }
-  if (digest.isCompat === false) add("error", "agents", [], said("incompatible", "the nodes run incompatible agent versions"));
+  if (digest.isCompat === false) add("error", "agents", [], said("incompatible", "the nodes run different data format levels: the data of the nodes of another level is ignored, their values are stale"));
   const noMonitor = nodesWith((s) => isZeroTime(s.monitor?.updated_at));
   if (noMonitor.length > 0)
     add("warn", "monitor", noMonitor, said("noMonitor", "no instance monitor: the daemon is down, or has not started monitoring the instance"));

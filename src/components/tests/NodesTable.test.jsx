@@ -7,6 +7,7 @@ import NodesTable from '../NodesTable.jsx';
 import i18n from '../../i18n';
 import {useActionTracker} from '../../app/action-tracker';
 import {checkedRows} from '../../app/checked-rows';
+import {useMenuState} from '../../hooks/useSidebarAlerts';
 
 /** The actions posted, not the reads of the view (its node info). */
 const actionPosts = () => global.fetch.mock.calls.filter(([, options]) => options?.method === 'POST');
@@ -42,7 +43,7 @@ const {
 vi.mock('../NodeRow.jsx', async (importOriginal) => ({
     ...(await importOriginal()),
     default: (props) => (
-        <tr data-testid={`row-${props.nodename}`}>
+        <tr data-testid={`row-${props.nodename}`} data-ignored={props.ignored ? '' : undefined}>
             <td><input type="checkbox" aria-label={`select ${props.nodename}`} checked={props.isSelected} onChange={(e) => props.onSelect(e, props.nodename)}/>
             </td>
             <td>{props.nodename}</td>
@@ -233,6 +234,20 @@ describe('NodesTable', () => {
         mockUseEventStore.mockImplementation((sel) => sel(store));
         return store;
     };
+
+    test('the nodes whose data the node of the API ignores, of another data format level, said so', async () => {
+        useMenuState.setState({heartbeatStatus: {'node-1': {last_messages: [
+            {from: 'node-1', data_compat: 1},
+            {from: 'node-2', data_compat: 2, is_ignored: true},
+        ]}}});
+        try {
+            renderWithRouter(<NodesTable/>);
+            expect(await screen.findByTestId('row-node-2')).toHaveAttribute('data-ignored');
+            expect(screen.getByTestId('row-node-1')).not.toHaveAttribute('data-ignored');
+        } finally {
+            useMenuState.setState({heartbeatStatus: {}});
+        }
+    });
 
     test('a node of the cluster dropped keeps its line, and the drops are heard', async () => {
         mockClusterOrder.value = ['node-1', 'node-2', 'node-3', 'node-4'];
@@ -749,7 +764,7 @@ describe('NodesTable', () => {
         test('passes each row its data and callbacks: no row actions, the panel holds them', async () => {
             renderWithRouter(<NodesTable/>);
             expect(await screen.findByTestId('props-node-1')).toHaveTextContent(
-                'commonVersion,daemonNodename,info,isOpen,isSelected,layout,monitor,nodename,onOpen,onSelect,stats,status'
+                'commonVersion,daemonNodename,ignored,info,isOpen,isSelected,layout,monitor,nodename,onOpen,onSelect,stats,status'
             );
         });
 

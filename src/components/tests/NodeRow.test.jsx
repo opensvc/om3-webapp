@@ -36,6 +36,13 @@ describe('NodeRow Component', () => {
         jest.useRealTimers();
     });
 
+    test('a node whose data is ignored, of another data format level, says it by its state', () => {
+        const {rerender} = render(<NodeRow {...defaultProps}/>);
+        expect(screen.queryByText('ignored')).toBeNull();
+        rerender(<NodeRow {...defaultProps} ignored/>);
+        expect(screen.getByText('ignored')).toHaveClass('text-state-warn');
+    });
+
     test('a node of the cluster reporting nothing is a line of "?", no action reaching it', () => {
         render(<NodeRow {...defaultProps} stats={undefined} status={undefined} monitor={undefined}/>);
         const row = screen.getByRole('row', {name: /Node node1 row/i});

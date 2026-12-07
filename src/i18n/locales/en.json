@@ -1534,6 +1534,7 @@
       "select": "Select node {{node}}",
       "connected": "Connected to this node",
       "versionDiff": "Agent {{version}}, most nodes run {{common}}",
+      "ignored": "ignored",
       "overloaded": "Overloaded: memory or swap below its minimum",
       "booted": "booted",
       "updated": "updated"
@@ -2208,7 +2209,7 @@
       "mixedDown": "{{rids}} down",
       "mixedWarn": "{{rids}} warn",
       "mixedUnsynced": "{{rids}} down, the data not replicated",
-      "incompatible": "the nodes run incompatible agent versions",
+      "incompatible": "the nodes run different data format levels: the data of the nodes of another level is ignored, their values are stale",
       "noMonitor": "no instance monitor: the daemon is down, or has not started monitoring the instance",
       "gaveUp": "{{state}}: the orchestration gave up, clear the instance to retry",
       "frozen": "the daemon takes no initiative on the instance",
@@ -2263,7 +2264,7 @@
       "frozen": "frozen",
       "mixed-frozen": "partly frozen",
       "non-optimal-placement": "non-optimal placement",
-      "incompatible-versions": "incompatible agent versions"
+      "incompatible-versions": "different data format levels"
     },
     "marks": {
       "overallWarn": "some resources in warn",
@@ -3464,7 +3465,7 @@
       "collectorErrors": "With errors.",
       "unlinked": "No link on {{nodes}}.",
       "agent": "Agent",
-      "incompatible": "versions not compatible",
+      "incompatible": "data format levels differ: the data of the nodes of another level is ignored",
       "identity": "Env",
       "copyId": "Copy the cluster id",
       "ca": "CA",

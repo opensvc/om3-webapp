@@ -83,6 +83,14 @@ describe('objectsAlert', () => {
 });
 
 describe('applySidebarEvent', () => {
+    test('keeps the cluster status, whether the nodes run a same data format level', () => {
+        const state = {objects: {}, nodeStatus: {}, heartbeatStatus: {}, volChildren: {}, clusterConfig: null, clusterStatus: null, nodeConfig: {}};
+        applySidebarEvent(state, 'ClusterStatusUpdated', {node: 'n1', cluster_status: {is_compat: false, is_frozen: false}});
+        expect(state.clusterStatus).toEqual({is_compat: false, is_frozen: false});
+        applySidebarEvent(state, 'ClusterStatusUpdated', {node: 'n1'});
+        expect(state.clusterStatus).toEqual({is_compat: false, is_frozen: false});
+    });
+
     test('keeps the configuration of each node, for the views of the nodes to read again as it changes', () => {
         const state = {objects: {}, nodeStatus: {}, heartbeatStatus: {}, volChildren: {}, clusterConfig: null, nodeConfig: {}};
         applySidebarEvent(state, 'NodeConfigUpdated', {node: 'n1', node_config: {env: 'TST', labels: {}}});

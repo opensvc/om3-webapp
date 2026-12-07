@@ -74,13 +74,15 @@ function NameCell({nodename, env, layout, booted, updated}) {
  * A node of the Nodes view. It opens the node's panel, whose title bar holds the
  * actions on it: the row has no menu of its own. Its cells those of `layout`, the
  * table scaled down to its room (`nodeLayout`); its agent version, when the table has
- * no column for it, a mark by its state if not `commonVersion`.
+ * no column for it, a mark by its state if not `commonVersion`; `ignored`, its data
+ * ignored by the node answering the API, of another data format level, said by its state.
  */
 const NodeRow = ({
                      nodename,
                      stats,
                      status,
                      monitor,
+                     ignored = false,
                      info,
                      isSelected,
                      daemonNodename,
@@ -174,6 +176,7 @@ const NodeRow = ({
             <Cell className="whitespace-nowrap">
                 <span className="flex items-center justify-center gap-1.5">
                     <MonitorState monitor={monitor}/>
+                    {ignored && <span data-ignored="" className="text-state-warn">{t("nodes.row.ignored")}</span>}
                     {isDaemonNode && (
                         <span
                             role="img"

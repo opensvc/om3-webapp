@@ -48,6 +48,8 @@ const SIDEBAR_EVENTS = [
     "ObjectDeleted",
     "NodeStatusUpdated",
     "DaemonHeartbeatUpdated",
+    // Whether the nodes exchange their data: all of a same data format level.
+    "ClusterStatusUpdated",
     // For the children of the vols only: a vol down nothing uses is no alert.
     "InstanceMonitorUpdated",
     "InstanceMonitorDeleted",
@@ -70,7 +72,7 @@ const ZERO_TIME = "0001-01-01T00:00:00Z";
 /** Whether a node status says the node is frozen. */
 export const isFrozen = (status) => !!status?.frozen_at && status.frozen_at !== ZERO_TIME;
 
-const emptyState = () => ({objects: {}, nodeStatus: {}, heartbeatStatus: {}, volChildren: {}, clusterConfig: null, nodeConfig: {}, orchestrations: {}});
+const emptyState = () => ({objects: {}, nodeStatus: {}, heartbeatStatus: {}, volChildren: {}, clusterConfig: null, clusterStatus: null, nodeConfig: {}, orchestrations: {}});
 
 /** What a monitor says of the orchestration it runs, for the actions tray (observeMonitors). */
 const monitorOrchestration = (monitor, node, path) => ({
@@ -141,6 +143,9 @@ export function applySidebarEvent(state, type, data) {
         case "DaemonHeartbeatUpdated":
             if (node && data.heartbeat) state.heartbeatStatus[node] = data.heartbeat;
             break;
+        case "ClusterStatusUpdated":
+            if (data?.cluster_status && typeof data.cluster_status === "object") state.clusterStatus = data.cluster_status;
+            break;
         case "NodeConfigUpdated":
             if (node && data.node_config && typeof data.node_config === "object") state.nodeConfig[node] = data.node_config;
             break;
@@ -186,6 +191,7 @@ function useSidebarEventState(enabled) {
                 heartbeatStatus: {...ofClusterNodes(working.heartbeatStatus, working.clusterConfig)},
                 volChildren: {...working.volChildren},
                 clusterConfig: working.clusterConfig,
+                clusterStatus: working.clusterStatus,
                 nodeConfig: {...ofClusterNodes(working.nodeConfig, working.clusterConfig)},
             };
             setState(snapshot);
@@ -357,7 +363,7 @@ function useUsageLists(enabled) {
  * each was read and why it was not. `ready`, a first state read.
  */
 export const useMenuState = create(() => ({
-    objects: {}, nodeStatus: {}, heartbeatStatus: {}, volChildren: {}, clusterConfig: null, nodeConfig: {},
+    objects: {}, nodeStatus: {}, heartbeatStatus: {}, volChildren: {}, clusterConfig: null, clusterStatus: null, nodeConfig: {},
     pools: [], networks: [], usageReads: USAGE_UNREAD, ready: false,
 }));
 
@@ -443,13 +449,13 @@ const ofKind = (objects, kind) =>
  * pools and the networks.
  */
 export function useSidebarState({enabled = true} = {}) {
-    const {objects, nodeStatus, heartbeatStatus, volChildren, clusterConfig, nodeConfig} = useSidebarEventState(enabled);
+    const {objects, nodeStatus, heartbeatStatus, volChildren, clusterConfig, clusterStatus, nodeConfig} = useSidebarEventState(enabled);
     const {pools, networks, usageReads} = useUsageLists(enabled);
     // Shared with the overview of the cluster, the header and the assistant: one
     // stream, one poll, for all.
     useEffect(() => {
-        useMenuState.setState({objects, nodeStatus, heartbeatStatus, volChildren, clusterConfig, nodeConfig, pools, networks, usageReads, ready: true});
-    }, [objects, nodeStatus, heartbeatStatus, volChildren, clusterConfig, nodeConfig, pools, networks, usageReads]);
+        useMenuState.setState({objects, nodeStatus, heartbeatStatus, volChildren, clusterConfig, clusterStatus, nodeConfig, pools, networks, usageReads, ready: true});
+    }, [objects, nodeStatus, heartbeatStatus, volChildren, clusterConfig, clusterStatus, nodeConfig, pools, networks, usageReads]);
     // The nodes gone out of the cluster: what the views keep of them goes.
     useEffect(() => {
         if (Array.isArray(clusterConfig?.nodes) && clusterConfig.nodes.length > 0) {

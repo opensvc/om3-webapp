@@ -600,7 +600,7 @@ export default function ClusterView() {
         quiet: resourcesQuiet,
         ok: resourceLines.length - resourcesDown - resourcesWarn - resourcesQuiet,
     };
-    // The others, neither down nor in warn: the statuses they are in (up, n/a, standby…), which the
+    // The others, neither down nor in warn: the statuses they are in (up, n/a, stdby up…), which the
     // resources page filters on together.
     const okStatuses = [...new Set(resourceLines.map((l) => l.status).filter((s) => s && !isDown(s) && s !== "warn"))].sort();
     const okUrl = `/resources?${new URLSearchParams({status: okStatuses.join(",")})}`;

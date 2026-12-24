@@ -8,8 +8,8 @@ import {isQuietDown} from "../ui/components/status";
 import {childrenDown} from "./statusboard";
 
 /**
- * A resource down: "down", or "stdby down", which the agents before 3.0.4 say of a
- * standby resource down.
+ * A resource down: "down", or "stdby down", a standby resource down, red in om mon
+ * and counted down by the daemon's status board.
  */
 export const DOWN_STATUSES = ["down", "stdby down"];
 export const isDown = (status) => DOWN_STATUSES.includes(status);
@@ -54,8 +54,8 @@ export const toLine = (item) => {
  * - "stopped": its instance stopped on purpose, the daemon not starting it back, as
  *   the status board says it;
  * - "passive": on a passive node, its object up on another, as the objects' node
- *   columns draw it (isQuietDown); standby, its standby resources up, passive all the
- *   same. Not of a standby resource: one is to be up on every node, the passive
+ *   columns draw it (isQuietDown); "stdby up", its standby resources up, passive all
+ *   the same. Not of a standby resource: one is to be up on every node, the passive
  *   ones too;
  * - "unused": of a vol down nothing uses, as the object panel draws it (childrenDown).
  * `objects`, by path, and `volChildren`, the children of the vols by node, as the menu
@@ -70,8 +70,7 @@ export const quietReason = (line, {objects, reports, volChildren} = {}) => {
     if (isSetTime(report?.stopped_at)) return "stopped";
     const instance = report?.avail ?? "down";
     const objectAvail = objects?.[line.object]?.avail;
-    const isStandbyInstance = instance === "standby" || instance === "stdby up";
-    if (line.status === "down" && !line.flags?.includes("standby") && isQuietDown(isStandbyInstance ? "down" : instance, objectAvail)) return "passive";
+    if (line.status === "down" && isQuietDown(instance === "stdby up" ? "down" : instance, objectAvail)) return "passive";
     const monitors = Object.values(volChildren?.[line.object] ?? {}).map((children) => ({child: children}));
     if (childrenDown(line.object, objectAvail, monitors)) return "unused";
     return null;

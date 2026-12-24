@@ -82,7 +82,7 @@ const SEARCHED = /^[A-Za-z0-9._/:@#-]{1,64}$/;
 /** The kinds of objects, which the kind filter of All offers. */
 const KINDS = ["svc", "vol", "cfg", "sec", "usr", "registry", "store", "pool", "network", "array", "switch", "ccfg", "nscfg"];
 /** The states of a resource, as om says them. */
-const RESOURCE_STATES = ["up", "down", "warn", "standby", "stdby up", "stdby down", "n/a", "undef"];
+const RESOURCE_STATES = ["up", "down", "warn", "stdby up", "stdby down", "n/a", "undef"];
 /** Past them, the values chosen of a field of open values are given by their count. */
 const MAX_LISTED_VALUES = 5;
 /** Told when a filter applied is not given: the list is narrower than said. */

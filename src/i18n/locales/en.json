@@ -4042,7 +4042,7 @@
       },
       "avail": {
         "term": "Avail",
-        "definition": "Is it running? Only the resources it needs count. up: running. down: not running. warn: partly running, or running in too many places. standby: only the standby resources run. n/a: nothing to run."
+        "definition": "Is it running? Only the resources it needs count. up: running. down: not running. warn: partly running, or running in too many places. stdby up: only the standby resources run. n/a: nothing to run."
       },
       "overall": {
         "term": "Overall",

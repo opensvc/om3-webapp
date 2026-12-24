@@ -9,6 +9,7 @@ import { ObjectIcon, type ObjectKind, om3ObjectKind } from "../components/Object
 describe("isQuietDown", () => {
   test.each([
     ["down", "up", true],
+    ["down", "standby", true],
     ["down", "stdby up", true],
     ["down", "down", false],
     ["down", "warn", false],
@@ -66,6 +67,7 @@ describe("toObjectState", () => {
     ["n/a", "na"],
     ["", "unknown"],
     [undefined, "unknown"],
+    ["standby", "unknown"],
     ["stdby up", "unknown"],
   ] as [string | undefined, ObjectState][])("%j is %s", (value, state) => {
     expect(toObjectState(value)).toBe(state);
@@ -74,6 +76,7 @@ describe("toObjectState", () => {
 
 describe("statusBadge", () => {
   test("standby values take the colour of their state and keep their label", () => {
+    expect(statusBadge("standby")).toEqual({ state: "up", label: "standby" });
     expect(statusBadge("stdby up")).toEqual({ state: "up", label: "stdby up" });
     expect(statusBadge("stdby down")).toEqual({ state: "down", label: "stdby down" });
   });

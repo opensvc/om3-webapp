@@ -25,7 +25,7 @@ import {orchestrationOf} from "./OrchestrationBadge";
 import {postAction} from "./objectActions";
 import logger from "../utils/logger";
 import {explainedMenu} from "../app/action-menu";
-import {childrenDown} from "../app/statusboard";
+import {childrenDown, hasStandbyDown} from "../app/statusboard";
 
 /** The feedback message hides itself after a while, as the snackbar did. */
 const FEEDBACK_DURATION_MS = 5000;
@@ -416,7 +416,7 @@ const ObjectDetail = ({path, embedded = false, onOpenLogs, onViewInstance, onOrc
         const state = monitor.state !== "idle" ? monitor.state : null;
         const isStopped = hasTimestamp(nodeStatus.stopped_at);
         const isLagging = hasTimestamp(nodeStatus.rpo_breached_at);
-        return {avail, frozen, state, isStopped, isLagging};
+        return {avail, frozen, state, isStopped, isLagging, isStandbyDown: hasStandbyDown(nodeStatus)};
     }, [objectInstanceStatus, instanceMonitor, decodedObjectName]);
 
     // Freeze and unfreeze both, as on an object: either is harmless where it changes nothing.

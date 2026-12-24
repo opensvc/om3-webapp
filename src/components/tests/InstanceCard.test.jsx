@@ -151,6 +151,7 @@ describe('InstanceCard Component', () => {
 
     test.each([
         ['up', true],
+        ['standby', true],
         ['stdby up', true],
         ['down', false],
         ['warn', false],
@@ -159,6 +160,11 @@ describe('InstanceCard Component', () => {
         renderCard({getNodeState: vi.fn(() => ({avail: 'down', frozen: 'unfrozen', state: null})), objectAvail});
         expect(statusMark()).toHaveAttribute('data-state', 'down');
         expect(statusMark()).toHaveClass(gray ? 'text-ink-muted' : 'text-state-down');
+    });
+
+    test('a down instance with a standby resource down is no quiet one, its object up', () => {
+        renderCard({getNodeState: vi.fn(() => ({avail: 'down', frozen: 'unfrozen', state: null, isStandbyDown: true})), objectAvail: 'up'});
+        expect(statusMark()).toHaveClass('text-state-down');
     });
 
     test('shows frozen mark when node is frozen', () => {

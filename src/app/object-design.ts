@@ -13,23 +13,23 @@ export interface DesignKeyword {
   text?: string;
   required?: boolean;
   default?: string;
-  defaultText?: string;
+  default_text?: string;
   candidates?: string[];
   converter?: string;
   scopable?: boolean;
   deprecated?: string;
-  replacedBy?: string;
+  replaced_by?: string;
   /** The grant setting it needs: "" when any user may (om3, when it tells). */
   grant?: string;
   /** The grant needed whatever the value, not for some values only. */
-  grantAlways?: boolean;
-  grantDoc?: string;
+  grant_always?: boolean;
+  grant_doc?: string;
   /** Among the keywords of a minimal configuration of its driver. */
   minimal?: boolean;
   /** Read by the provision of its resource: what om creates on the system. */
   provisioning?: boolean;
   /** Needed by the provision, which fails without it (a size to create a volume of). */
-  provisioningRequired?: boolean;
+  provisioning_required?: boolean;
   /** The id of the group it belongs to, among the groups of the answer it came with. */
   group?: string;
   /**
@@ -59,7 +59,7 @@ export interface KeywordStrategy {
    * The options saying what the required ones would (`network` of a static address says
    * its `dev`): a section setting one of them misses no required keyword.
    */
-  requiresUnless?: string[];
+  requires_unless?: string[];
 }
 
 /**
@@ -67,7 +67,7 @@ export interface KeywordStrategy {
  * the section sets a keyword standing for them. `isSet` says an option has a value.
  */
 export function strategyRequires(strategy: KeywordStrategy, isSet: (option: string) => boolean): string[] {
-  if ((strategy.requiresUnless ?? []).some(isSet)) return [];
+  if ((strategy.requires_unless ?? []).some(isSet)) return [];
   return strategy.requires ?? [];
 }
 
@@ -232,7 +232,7 @@ export interface StrategyRequirement {
  * What the required strategy groups of a section still need, as the daemon refuses
  * a write without it: a strategy to choose; the strategy followed (told, or picked
  * by `chosen`), one of the keywords it uses when none is set, and each it requires,
- * unless a keyword standing for them is set (`requiresUnless`).
+ * unless a keyword standing for them is set (`requires_unless`).
  * A keyword counts set with a value of the section, in any scope, or of DEFAULT.
  */
 export function strategyRequirements(groups: KeywordGroup[], section: DesignSection, lookup: DesignLookup, chosen: Record<string, string> = {}): StrategyRequirement[] {
@@ -531,7 +531,7 @@ export interface DesignDriver {
   selects?: string[];
   /** The grant needed to use it at all ("root"), or only to provision it; "" when any user may. */
   grant?: string;
-  provisionGrant?: string;
+  provision_grant?: string;
 }
 
 /** A driver as the catalog of a node tells it (`GET /api/node/name/{node}/drivers`). */
@@ -542,10 +542,10 @@ export interface CatalogDriver {
   doc?: string;
   features?: string[];
   selects?: string[];
-  aliasOf?: string;
+  alias_of?: string;
   available?: boolean;
   grant?: string;
-  provisionGrant?: string;
+  provision_grant?: string;
 }
 
 /**
@@ -587,8 +587,8 @@ export function catalogDrivers(kind: string, catalog: CatalogDriver[]): DesignDr
   const groups = KIND_GROUPS[kind] ?? [];
   if (groups.includes("claim")) return CLAIM_DRIVERS;
   return catalog
-    .filter((d) => groups.includes(d.group) && !d.aliasOf && d.available !== false)
-    .map(({ name, group, type, doc, features, selects, grant, provisionGrant }) => ({ name, group, type, doc, features, selects, grant, provisionGrant }))
+    .filter((d) => groups.includes(d.group) && !d.alias_of && d.available !== false)
+    .map(({ name, group, type, doc, features, selects, grant, provision_grant }) => ({ name, group, type, doc, features, selects, grant, provision_grant }))
     .sort((a, b) => a.name.localeCompare(b.name));
 }
 
@@ -740,7 +740,7 @@ export function requiredKeywords(keywords: DesignKeyword[], section: DesignSecti
   // A resource om provisions: what its provision fails without (the size of a volume, of a lv), required.
   const provisioned = !!section.group && !isUnmanaged(section);
   return sectionKeywords(keywords, section).filter(
-    (k) => (k.required || (provisioned && k.provisioningRequired)) && (k.option !== "type" || typedDefault(k, section)) && k.option !== "provision",
+    (k) => (k.required || (provisioned && k.provisioning_required)) && (k.option !== "type" || typedDefault(k, section)) && k.option !== "provision",
   );
 }
 
@@ -777,7 +777,7 @@ export function offeredKeywords(keywords: DesignKeyword[], section: DesignSectio
     .filter((k) => (k.option !== "type" || typedDefault(k, section) || NEEDS_GROUPS.includes(section.group ?? "")) && !set.has(k.option) && !k.deprecated)
     // The provision of a resource: by its own box, not as a keyword.
     .filter((k) => !(section.group && k.option === "provision"))
-    .filter((k) => !hideRoot || !(k.grant === "root" && k.grantAlways !== false))
+    .filter((k) => !hideRoot || !(k.grant === "root" && k.grant_always !== false))
     .sort((a, b) => a.option.localeCompare(b.option));
 }
 

@@ -274,7 +274,7 @@ function ValueInput({keyword, value, onChange, label, suggestions = [], picks = 
     }
     // The resources of the design to pick from: no example of another design offered.
     const referencing = Boolean(keyword?.references) && picks.length > 0;
-    const example = !referencing && !keyword?.default && !keyword?.defaultText && value === "" ? keyword?.example ?? "" : "";
+    const example = !referencing && !keyword?.default && !keyword?.default_text && value === "" ? keyword?.example ?? "" : "";
     // The picks matching the text; all of them while it is one of them, or empty.
     // A list takes several: a pick adds a word, the one typed, and the others are done.
     // Several resources named, a requirement with its states: each picked once.
@@ -300,7 +300,7 @@ function ValueInput({keyword, value, onChange, label, suggestions = [], picks = 
                 aria-label={label}
                 className={`h-7 w-full font-mono text-data ${example ? "pr-14" : ""}`}
                 value={value}
-                placeholder={keyword?.default || keyword?.defaultText || keyword?.example || ""}
+                placeholder={keyword?.default || keyword?.default_text || keyword?.example || ""}
                 onChange={(e) => {
                     onChange(e.target.value);
                     setActive(0);
@@ -391,7 +391,7 @@ function KeywordHelp({keyword}) {
     return (
         <div className="space-y-1 rounded-(--radius-control) border border-line bg-surface-sunken p-2 text-ui">
             {keyword.text && <p className="whitespace-pre-line">{keyword.text.trim()}</p>}
-            {keyword.grantDoc && <p className="text-state-warn">{keyword.grantDoc}</p>}
+            {keyword.grant_doc && <p className="text-state-warn">{keyword.grant_doc}</p>}
             <KeywordFacts keyword={keyword}/>
         </div>
     );
@@ -555,7 +555,7 @@ function KeywordPicker({keywords, groups = [], section, lookup, chosen = {}, pro
                         {/* The grant it needs: for any value, or for some only (a uri of the server, of an install). */}
                         {grantsTold && k.grant && (
                             <span className="ml-1.5 text-data text-state-warn">
-                                {k.grantAlways === false ? t("objectDesigner.grantSome", {grant: k.grant}) : k.grant}
+                                {k.grant_always === false ? t("objectDesigner.grantSome", {grant: k.grant}) : k.grant}
                             </span>
                         )}
                         <span className="ml-2 text-data text-ink-muted">{keywordSummary(k.text)}</span>
@@ -827,8 +827,8 @@ function AddResource({kind, keywordsUrl, onAdd, onCancel, hideRoot = false}) {
                                             {driver.type}
                                             {/* The grant it needs: to use it, or only to provision it. */}
                                             {driver.grant && <span className="ml-1.5 font-sans text-data text-state-warn">{driver.grant}</span>}
-                                            {!driver.grant && driver.provisionGrant && (
-                                                <span className="ml-1.5 font-sans text-data text-state-warn">{t("objectDesigner.provisionGrant", {grant: driver.provisionGrant})}</span>
+                                            {!driver.grant && driver.provision_grant && (
+                                                <span className="ml-1.5 font-sans text-data text-state-warn">{t("objectDesigner.provisionGrant", {grant: driver.provision_grant})}</span>
                                             )}
                                         </span>
                                         {driver.doc && <span className="text-data text-ink-muted">{driver.doc}</span>}

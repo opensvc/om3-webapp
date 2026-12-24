@@ -162,12 +162,12 @@ export function findKeyword(keywords, {section, key, type}) {
 export function KeywordFacts({keyword}) {
     const {t} = useTranslation();
     const facts = [
-        ["default", keyword.default || keyword.defaultText],
+        ["default", keyword.default || keyword.default_text],
         ["candidates", (keyword.candidates ?? []).join(", ")],
         ["example", keyword.example],
         ["converter", keyword.converter],
         ["scopable", keyword.scopable ? t("common.yes") : ""],
-        ["deprecated", keyword.deprecated && (keyword.replacedBy ? t("config.keywordHelp.replacedBy", {keyword: keyword.replacedBy}) : keyword.deprecated)],
+        ["deprecated", keyword.deprecated && (keyword.replaced_by ? t("config.keywordHelp.replacedBy", {keyword: keyword.replaced_by}) : keyword.deprecated)],
     ].filter(([, value]) => value);
     if (facts.length === 0) return null;
     return (

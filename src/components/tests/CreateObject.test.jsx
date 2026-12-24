@@ -902,7 +902,7 @@ describe('CreateObject', () => {
             grants.current = who;
             answers['GET /api/object/path/ns1/svc/db/config/keywords?driver=DEFAULT'] = {status: 200, text: JSON.stringify({
                 items: [
-                    {section: 'DEFAULT', option: 'name', group: 'addressing', grant: 'root', grantAlways: true},
+                    {section: 'DEFAULT', option: 'name', group: 'addressing', grant: 'root', grant_always: true},
                     {section: 'DEFAULT', option: 'network', group: 'addressing'},
                 ],
                 groups: [
@@ -1130,7 +1130,7 @@ describe('CreateObject', () => {
                     {data: {name: 'container.podman', group: 'container', type: 'podman', features: ['start', 'stop'], available: true}},
                     {data: {name: 'container.lxc', group: 'container', type: 'lxc', features: ['provision', 'start', 'stop'], available: true}},
                     {data: {name: 'fs.nfs', group: 'fs', type: 'nfs', doc: 'Mounts a network filesystem.', features: ['start', 'stop'], available: true}},
-                    {data: {name: 'disk.lvm', group: 'disk', type: 'lvm', aliasOf: 'disk.vg', available: true}},
+                    {data: {name: 'disk.lvm', group: 'disk', type: 'lvm', alias_of: 'disk.vg', available: true}},
                 ],
                 features: [{name: 'start', doc: 'The start brings the resource up.'}],
             })};
@@ -1164,7 +1164,7 @@ describe('CreateObject', () => {
                 {data: {name: 'disk.lv', group: 'disk', type: 'lv', grant: 'root', available: true}},
                 {data: {name: 'fs.ext4', group: 'fs', type: 'ext4', grant: 'root', available: true}},
                 {data: {name: 'fs.flag', group: 'fs', type: 'flag', grant: '', available: true}},
-                {data: {name: 'fs.x', group: 'fs', type: 'x', grant: '', provisionGrant: 'root', available: true}},
+                {data: {name: 'fs.x', group: 'fs', type: 'x', grant: '', provision_grant: 'root', available: true}},
             ]})};
             KW('DEFAULT', [{section: 'DEFAULT', option: 'nodes', grant: ''}]);
             await design();
@@ -1187,7 +1187,7 @@ describe('CreateObject', () => {
             ]})};
             KW('volume', [
                 {section: 'volume', option: 'type', types: ['']},
-                {section: 'volume', option: 'size', types: [''], provisioning: true, provisioningRequired: true},
+                {section: 'volume', option: 'size', types: [''], provisioning: true, provisioning_required: true},
                 {section: 'volume', option: 'shared', types: ['']},
             ]);
             await design();
@@ -1213,9 +1213,9 @@ describe('CreateObject', () => {
             KW('disk.lv', [
                 {section: 'disk', option: 'type', required: true},
                 {section: 'disk', option: 'name', types: ['lv'], required: true},
-                {section: 'disk', option: 'size', types: ['lv'], provisioning: true, provisioningRequired: true},
+                {section: 'disk', option: 'size', types: ['lv'], provisioning: true, provisioning_required: true},
                 {section: 'disk', option: 'create_options', types: ['lv'], provisioning: true},
-                {section: 'disk', option: 'vg', types: ['lv'], provisioning: true, provisioningRequired: true},
+                {section: 'disk', option: 'vg', types: ['lv'], provisioning: true, provisioning_required: true},
                 {section: 'disk', option: 'provision', types: []},
             ]);
             await design();
@@ -1266,7 +1266,7 @@ describe('CreateObject', () => {
                 {name: 'v1', type: 'virtual', size: 0, free: 0},
             ]})};
             KW('volume', [
-                {section: 'volume', option: 'size', types: [''], provisioning: true, provisioningRequired: true},
+                {section: 'volume', option: 'size', types: [''], provisioning: true, provisioning_required: true},
                 {section: 'volume', option: 'pool', types: [''], provisioning: true},
             ]);
             await design();
@@ -1304,7 +1304,7 @@ describe('CreateObject', () => {
             ]})};
             answers['GET /api/object/path/ns1/nscfg/namespace/config/file'] = {status: 200, text: '[claim#1]\ntype = pool\nname = fast\nlimit = 2g\n'};
             KW('volume', [
-                {section: 'volume', option: 'size', types: [''], provisioning: true, provisioningRequired: true},
+                {section: 'volume', option: 'size', types: [''], provisioning: true, provisioning_required: true},
                 {section: 'volume', option: 'pool', types: [''], provisioning: true},
             ]);
             await design();
@@ -1339,8 +1339,8 @@ describe('CreateObject', () => {
 
         const ROOT_KEYWORDS = [
             {section: 'DEFAULT', option: 'nodes', grant: ''},
-            {section: 'DEFAULT', option: 'priority', grant: 'root', grantAlways: true},
-            {section: 'DEFAULT', option: 'monitor_action', grant: 'root', grantAlways: false},
+            {section: 'DEFAULT', option: 'priority', grant: 'root', grant_always: true},
+            {section: 'DEFAULT', option: 'monitor_action', grant: 'root', grant_always: false},
         ];
         const offered = () => within(screen.getByRole('list', {name: 'Keywords to add'})).getAllByRole('listitem').map((li) => li.dataset.keyword);
 

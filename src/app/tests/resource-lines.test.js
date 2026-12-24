@@ -12,9 +12,10 @@ describe("quietReason", () => {
         expect(quietReason(line("down"), {objects: {}})).toBeNull();
     });
 
-    test("by the report of its instance: down or stdby up, passive; up, the active one, none", () => {
+    test("by the report of its instance: down or standby, passive; up, the active one, none", () => {
         const reports = (avail) => ({"ns1/svc/web": {n2: {avail}}});
         expect(quietReason(line("down"), {objects: UP, reports: reports("down")})).toBe("passive");
+        expect(quietReason(line("down"), {objects: UP, reports: reports("standby")})).toBe("passive");
         expect(quietReason(line("down"), {objects: UP, reports: reports("stdby up")})).toBe("passive");
         expect(quietReason(line("down"), {objects: UP, reports: reports("up")})).toBeNull();
         expect(quietReason(line("down"), {objects: UP, reports: reports("warn")})).toBeNull();
@@ -44,6 +45,9 @@ describe("quietReason", () => {
 
     test("a standby resource down: never passive, a standby resource to be up on every node; the other reasons, as of one down", () => {
         const reports = (avail) => ({"ns1/svc/web": {n2: {avail}}});
+        expect(quietReason(line("down", ["standby"]), {objects: UP})).toBeNull();
+        expect(quietReason(line("down", ["standby"]), {objects: UP, reports: reports("down")})).toBeNull();
+        expect(quietReason(line("down", ["standby", "optional"]), {objects: UP})).toBe("optional");
         expect(quietReason(line("stdby down"), {objects: UP})).toBeNull();
         expect(quietReason(line("stdby down"), {objects: UP, reports: reports("stdby down")})).toBeNull();
         expect(quietReason(line("stdby down", ["optional"]), {objects: UP})).toBe("optional");
@@ -53,7 +57,7 @@ describe("quietReason", () => {
     });
 
     test("not down, no reason to tell", () => {
-        for (const status of ["up", "warn", "n/a", "stdby up", ""]) expect(quietReason(line(status, ["optional"]), {objects: UP})).toBeNull();
+        for (const status of ["up", "warn", "n/a", "standby", "stdby up", ""]) expect(quietReason(line(status, ["optional"]), {objects: UP})).toBeNull();
     });
 });
 

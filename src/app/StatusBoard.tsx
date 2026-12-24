@@ -149,7 +149,7 @@ function Mark({ span }: { span: Span }) {
 
 /**
  * What a status glyph means, as the legend says it (`legend.states`): a down of no
- * issue apart; a status the glyph does not tell, "stdby up", named first.
+ * issue apart; a status the glyph does not tell, "standby", named first.
  */
 function statusMeaning(span: Span, t: (key: string, options?: Record<string, unknown>) => string): string {
   const { state } = statusBadge(span.status);
@@ -159,7 +159,7 @@ function statusMeaning(span: Span, t: (key: string, options?: Record<string, unk
       ? (span.tone === "secondary" ? "downQuiet" : "down")
       : state === "up" || state === "warn" ? state : "na";
   const meaning = t(`legend.states.${key}`);
-  return span.status?.startsWith("stdby") ? `${span.status} — ${meaning}` : meaning;
+  return span.status === "standby" || span.status?.startsWith("stdby") ? `${span.status} — ${meaning}` : meaning;
 }
 
 /** What an instance mark means, as the legend says it. */
@@ -425,6 +425,7 @@ export function InstanceState({ state, inert = false }: { state: Text; inert?: b
 /** The tint of a status said in full: the availability states in their colour, n/a muted. */
 const STATUS_INK: Record<string, string> = {
   up: "text-state-up",
+  standby: "text-state-up",
   "stdby up": "text-state-up",
   down: "text-state-down",
   "stdby down": "text-state-down",

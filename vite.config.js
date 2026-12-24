@@ -149,5 +149,9 @@ export default defineConfig({
             }
         },
         testTimeout: 20000,
+        // The localStorage of Node (25 and later) off: undefined without a file, it hides the one of jsdom.
+        poolOptions: {
+            forks: {execArgv: ['--no-experimental-webstorage']},
+        },
     }
 });

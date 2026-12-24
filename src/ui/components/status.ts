@@ -7,12 +7,12 @@ import type { ObjectState } from "./StatusBadge";
  * apply; the empty string is an unknown state.
  */
 /**
- * A down instance that is no issue: its object is up, or standby, so the
+ * A down instance that is no issue: its object is up, or standby up, so the
  * instance it misses is not wanted; or `childrenDown`, a vol nothing uses
  * (`childrenDown` of statusboard). Drawn gray rather than red.
  */
 export function isQuietDown(instanceAvail: string | undefined, objectAvail: string | undefined, childrenDown = false): boolean {
-  return instanceAvail === "down" && (objectAvail === "up" || objectAvail === "standby" || objectAvail === "stdby up" || childrenDown);
+  return instanceAvail === "down" && (objectAvail === "up" || objectAvail === "stdby up" || childrenDown);
 }
 
 export function toObjectState(value: string | undefined): ObjectState {
@@ -30,15 +30,12 @@ export function toObjectState(value: string | undefined): ObjectState {
 
 /**
  * Badge for a collector status, standby values included. As in the historical
- * collector (`cell_decorator_status`), "standby" takes the colour of "up", and
- * "undef" that of an unknown state. The agents before 3.0.4 say "stdby up" in place
- * of "standby", and "stdby down" of a "down" with standby resources: it takes the
- * colour of "down". Those values keep their own label, which says more than the
- * state alone.
+ * collector (`cell_decorator_status`), "stdby up" takes the colour of "up" and
+ * "stdby down" that of "down", and "undef" that of an unknown state; those values
+ * keep their own label, which says more than the state alone.
  */
 export function statusBadge(value: string | undefined): { state: ObjectState; label?: string } {
   switch (value) {
-    case "standby":
     case "stdby up":
       return { state: "up", label: value };
     case "stdby down":

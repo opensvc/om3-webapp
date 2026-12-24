@@ -26,7 +26,7 @@ export interface Span {
   text: string;
   tone?: Tone;
   bold?: boolean;
-  /** The status an icon stands for: "up", "down", "standby", "n/a"… */
+  /** The status an icon stands for: "up", "down", "stdby up", "n/a"… */
   status?: string;
   /** An instance mark: "!", "R", "L", "#", "^", "*", "=", "P". */
   mark?: string;
@@ -163,30 +163,13 @@ export interface InstanceStatus {
   status_group?: Record<string, string>;
 }
 
-/** The resource groups the avail does not count. */
-const NOT_IN_AVAIL: ReadonlySet<string> = new Set(["sync", "task"]);
-
-/**
- * An instance with a standby resource down, its encap instances included: one is to
- * be up on every node, the passive ones too. Its avail is "down" when nothing runs,
- * as the one of an instance to be down; the agents before 3.0.4 say it "stdby down".
- */
-export function hasStandbyDown(st: InstanceStatus | undefined): boolean {
-  if (st?.avail === "stdby down") return true;
-  return [st?.resource, ...Object.values(st?.encap ?? {}).map((e) => e.resource)].some((resources) =>
-    Object.entries(resources ?? {}).some(
-      ([rid, r]) => r.standby === true && r.optional !== true && r.status === "down" && !NOT_IN_AVAIL.has(rid.split("#")[0] as string),
-    ),
-  );
-}
-
 /** The resource ids a mix lists, the others counted. */
 const MIX_LISTED = 6;
 
 /**
  * Why an instance whose resources logged nothing is in warn: the states of its
- * resources, which add up to warn when mixed (core/status: up with down, or
- * with a drbd left secondary). A sync resource says whether the data is replicated,
+ * resources, which add up to warn when mixed (core/status: up with down, a standby
+ * up with a standby down). A sync resource says whether the data is replicated,
  * not whether the instance runs: up, it adds nothing; down, it is a warn of its own,
  * the data not replicated.
  */
@@ -207,7 +190,7 @@ function mixed(st: InstanceStatus | undefined): { text: string; say: Say } {
     const state = r.status ?? "";
     if (sync) {
       if (state === "down") by.unsynced.push(rid);
-    } else if (state === "up" || state === "standby" || state === "stdby up") by.up.push(rid);
+    } else if (state === "up" || state === "stdby up") by.up.push(rid);
     else if (state === "down" || state === "stdby down") by.down.push(rid);
     else if (state === "warn") by.warn.push(rid);
   }
@@ -510,7 +493,7 @@ export function resourceNotes(byNode: readonly (readonly [string, ResourceStatus
 }
 
 /** The availabilities of a child that has its parent vol in use. */
-const CHILD_UP: ReadonlySet<string> = new Set(["up", "warn", "standby", "stdby up"]);
+const CHILD_UP: ReadonlySet<string> = new Set(["up", "warn", "stdby up"]);
 
 /** The kind of an object path: ns/kind/name, kind/name in the root namespace, a svc by its name alone. */
 function kindOf(path: string): string {
@@ -590,19 +573,15 @@ export function instanceStateContext(
   };
 }
 
-/**
- * A status as the om mon icon says it; a down gray where it is no issue (`quiet`),
- * never with a standby resource down (`standbyDown`).
- */
-export function statusSpanOf(st: string | undefined, context: InstanceStateContext, standbyDown = false): Span {
+/** A status as the om mon icon says it; a down gray where it is no issue (`quiet`). */
+export function statusSpanOf(st: string | undefined, context: InstanceStateContext): Span {
   const status = { status: st === undefined || st === "" ? "undef" : st };
   const issue = (icon: string) => span(icon, context.quiet ? "secondary" : "error", status);
   switch (st) {
     case "up":
       return span("O", "optimal", status);
     case "down":
-      return standbyDown ? span("x", "error", status) : issue("X");
-    case "standby":
+      return issue("X");
     case "stdby up":
       return issue("o");
     case "stdby down":
@@ -639,7 +618,7 @@ export function instanceMarksOf(s: InstanceStates, context: InstanceStateContext
 
 /** The state of an instance, as the instance line of the status board says it: its icon, then its marks. */
 export const instanceState = (s: InstanceStates, context: InstanceStateContext): Span[] => [
-  statusSpanOf(s.status?.avail, context, hasStandbyDown(s.status)),
+  statusSpanOf(s.status?.avail, context),
   ...instanceMarksOf(s, context),
 ];
 
@@ -679,7 +658,7 @@ export function buildBoard(digest: Digest): Board {
     quiet: hasExpectedInstances || isChildrenDown,
     placementNonOptimal: obj.placement_state === "non-optimal",
   };
-  const statusIcon = (st: string | undefined, standbyDown: boolean): Span => statusSpanOf(st, stateContext, standbyDown);
+  const statusIcon = (st: string | undefined): Span => statusSpanOf(st, stateContext);
   const instanceMarks = (s: InstanceStates): Span[] => instanceMarksOf(s, stateContext);
 
   type PieceRow = Omit<BoardRow, "cells" | "desc" | "cellNotes" | "rowNotes"> & { cells: Piece[][]; desc: Text };
@@ -713,7 +692,7 @@ export function buildBoard(digest: Digest): Board {
     const text = expected === 0 ? String(up) : `${up}/${expected}`;
     count = [span(text, excess > 0 ? "error" : undefined)];
   }
-  rows.push(row({ kind: "instance", name: "instance", desc: count, cells: cellsOf((s) => [statusIcon(s.status?.avail, hasStandbyDown(s.status)), ...instanceMarks(s)]) }));
+  rows.push(row({ kind: "instance", name: "instance", desc: count, cells: cellsOf((s) => [statusIcon(s.status?.avail), ...instanceMarks(s)]) }));
   rows.push(
     row({
       kind: "monitor",
@@ -821,7 +800,7 @@ export function buildBoard(digest: Digest): Board {
     const cells = cellsOf((s, node) => {
       const rs = get(s);
       if (rs === undefined) return [span("·", "secondary")];
-      const pieces: Piece[] = [statusIcon(rs.status, rs.standby === true)];
+      const pieces: Piece[] = [statusIcon(rs.status)];
       const f = flags(rid, s, rs);
       if (f.length > 0) pieces.push(span(" "), ...f);
       const refs = notesOn(rs).map((n) => noteOf(rid, node, n.level, n.text, n.say));
@@ -1107,7 +1086,6 @@ function statusSpan(st: string | undefined): Span {
   const status = { status: st ?? "" };
   switch (st) {
     case "up":
-    case "standby":
     case "stdby up":
       return span(st, "optimal", status);
     case "down":

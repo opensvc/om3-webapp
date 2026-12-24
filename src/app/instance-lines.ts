@@ -4,8 +4,7 @@
  * monitor, its configuration), and what makes one a problem (the Problems filter).
  */
 
-import { hasStandbyDown, statusGroups } from "./statusboard";
-import type { ResourceStatus } from "./statusboard";
+import { statusGroups } from "./statusboard";
 import { isQuietDown } from "../ui/components/status";
 import { parseObjectPath } from "../utils/objectUtils.jsx";
 
@@ -19,8 +18,6 @@ interface Status {
   last_started_at?: string;
   updated_at?: string;
   status_group?: Record<string, string>;
-  resource?: Record<string, ResourceStatus>;
-  encap?: Record<string, { resource?: Record<string, ResourceStatus> }>;
 }
 
 /** The monitor of an instance, as the store keeps it, keyed `node:path` (InstanceMonitorUpdated). */
@@ -83,22 +80,21 @@ const objectAvailOf = (avail: string | undefined) => (avail === "up" || avail ==
 const expect = (value: string | undefined) => (value === undefined || value === "none" ? "" : value);
 
 /**
- * An instance down: "down", or "stdby down", which the agents before 3.0.4 say of one
- * with its standby resources down (with others down or none).
+ * An instance down: "down", or "stdby down", its standby resources down (with others
+ * down or none), red in om mon.
  */
 const isDown = (avail: string) => avail === "down" || avail === "stdby down";
 
 /**
  * Why an instance down is no issue, null when it is one or is not down: stopped on
  * purpose, the daemon not starting it back; or passive, its object up on another
- * node (isQuietDown), as the node columns of the objects draw it. Not with a
- * standby resource down (`standbyDown`), red in om mon: they are to be up on a passive
- * node too.
+ * node (isQuietDown), as the node columns of the objects draw it. Not "stdby down":
+ * its standby resources are to be up on a passive node too.
  */
-export function quietReason(avail: string, stopped: boolean, objectAvail: string | undefined, standbyDown = false): QuietReason | null {
+export function quietReason(avail: string, stopped: boolean, objectAvail: string | undefined): QuietReason | null {
   if (!isDown(avail)) return null;
   if (stopped) return "stopped";
-  if (!standbyDown && isQuietDown(avail, objectAvail)) return "passive";
+  if (isQuietDown(avail, objectAvail)) return "passive";
   return null;
 }
 
@@ -155,7 +151,7 @@ export function instanceLines(
         startedAt: isSet(status.last_started_at) ? (status.last_started_at as string) : "",
         groups: statusGroups(status),
         objectAvail: objectAvailOf(objects?.[object]?.avail),
-        quiet: quietReason(avail, stopped, objects?.[object]?.avail, hasStandbyDown(status)),
+        quiet: quietReason(avail, stopped, objects?.[object]?.avail),
         marks,
       });
     }

@@ -50,7 +50,7 @@ const InstanceCard = ({
         return null;
     }
 
-    const {avail, frozen, state, isStopped, isLagging, isStandbyDown = false} = getNodeState(node);
+    const {avail, frozen, state, isStopped, isLagging} = getNodeState(node);
     const isInstanceNotProvisioned = nodeData?.provisioned === false || nodeData?.provisioned === "false";
     const canView = typeof onViewInstance === 'function';
     const isSelected = selectedNodes.includes(node);
@@ -79,7 +79,7 @@ const InstanceCard = ({
                     aria-label={t("instance.card.selectNode", {node})}
                 />
             </span>
-            <StatusMark state={toObjectState(avail)} label={avail || t("instance.unknown")} muted={!isStandbyDown && isQuietDown(avail, objectAvail, childrenDown)}/>
+            <StatusMark state={toObjectState(avail)} label={avail || t("instance.unknown")} muted={isQuietDown(avail, objectAvail, childrenDown)}/>
             {canView ? (
                 <button
                     type="button"

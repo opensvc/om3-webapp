@@ -247,7 +247,7 @@ describe('ObjectDesigner', () => {
     test('a keyword set clicked: what it does, the grant it needs, until clicked again; removed by its cross', async () => {
         keywords('DEFAULT', {items: [
             {section: 'DEFAULT', option: 'nodes'},
-            {section: 'DEFAULT', option: 'priority', text: 'The priority.', grantDoc: 'Root alone sets it.'},
+            {section: 'DEFAULT', option: 'priority', text: 'The priority.', grant_doc: 'Root alone sets it.'},
         ]});
         render(<Designer initial={[{name: 'DEFAULT', entries: [{key: 'priority', value: '10'}]}]}/>);
         const name = await screen.findByRole('button', {name: 'priority'});

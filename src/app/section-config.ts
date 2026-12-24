@@ -15,7 +15,7 @@ export interface Keyword {
   types?: string[] | null;
   text?: string;
   default?: string;
-  defaultText?: string;
+  default_text?: string;
   example?: string;
   candidates?: string[] | null;
   converter?: string;

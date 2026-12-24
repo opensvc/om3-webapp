@@ -48,8 +48,8 @@ const KEYWORDS: DesignKeyword[] = [
   { section: "fs", option: "size", types: [] },
   { section: "fs", option: "zone", types: ["zfs"], required: true },
   { section: "fs", option: "old", deprecated: "3.0" },
-  { section: "container", option: "privileged", grant: "root", grantAlways: true },
-  { section: "container", option: "image", grant: "root", grantAlways: false },
+  { section: "container", option: "privileged", grant: "root", grant_always: true },
+  { section: "container", option: "image", grant: "root", grant_always: false },
 ];
 
 const fs = (entries: DesignSection["entries"] = []): DesignSection => ({ name: "fs#1", group: "fs", type: "ext4", entries });
@@ -307,7 +307,7 @@ describe("object design", () => {
     expect(poolTypes(capabilities)).toEqual(["loop", "shm"]);
     const keywords: DesignKeyword[] = [
       { section: "volume", option: "type", types: [""] },
-      { section: "volume", option: "size", types: [""], provisioning: true, provisioningRequired: true },
+      { section: "volume", option: "size", types: [""], provisioning: true, provisioning_required: true },
       { section: "volume", option: "shared", types: [""] },
     ];
     const volume: DesignSection = { name: "volume#1", group: "volume", type: "", entries: [] };
@@ -322,12 +322,12 @@ describe("object design", () => {
     const keywords: DesignKeyword[] = [
       { section: "disk", option: "type", required: true },
       { section: "disk", option: "name", required: true },
-      { section: "disk", option: "size", provisioning: true, provisioningRequired: true },
+      { section: "disk", option: "size", provisioning: true, provisioning_required: true },
       { section: "disk", option: "create_options", provisioning: true },
       { section: "disk", option: "provision" },
       { section: "disk", option: "tags" },
       { section: "volume", option: "pool", provisioning: true, types: [""] },
-      { section: "volume", option: "size", provisioning: true, provisioningRequired: true, types: [""] },
+      { section: "volume", option: "size", provisioning: true, provisioning_required: true, types: [""] },
     ];
     const lv: DesignSection = { name: "disk#1", group: "disk", type: "lv", entries: [{ key: "size", value: "1g" }] };
     expect(requiredKeywords(keywords, lv).map((k) => k.option)).toEqual(["name", "size"]);
@@ -351,7 +351,7 @@ describe("object design", () => {
     { name: "container.lxc", group: "container", type: "lxc", available: true },
     { name: "container.oci", group: "container", type: "oci", selects: ["container.docker", "container.podman"], available: true },
     { name: "container.podman", group: "container", type: "podman", available: true },
-    { name: "disk.lvm", group: "disk", type: "lvm", aliasOf: "disk.vg", available: true },
+    { name: "disk.lvm", group: "disk", type: "lvm", alias_of: "disk.vg", available: true },
     { name: "disk.vg", group: "disk", type: "vg", features: ["provision", "start", "stop"], available: true },
     { name: "fs.nfs", group: "fs", type: "nfs", features: ["start", "stop"], available: true },
     { name: "pool.vg", group: "pool", type: "vg", available: true },
@@ -381,7 +381,7 @@ describe("object design", () => {
     const drivers: DesignDriver[] = [
       { name: "disk.lv", group: "disk", type: "lv", grant: "root" },
       { name: "fs.flag", group: "fs", type: "flag", grant: "" },
-      { name: "disk.x", group: "disk", type: "x", grant: "", provisionGrant: "root" },
+      { name: "disk.x", group: "disk", type: "x", grant: "", provision_grant: "root" },
       { name: "app.forking", group: "app", type: "forking" },
     ];
     expect(usableDrivers(drivers, true).map((d) => d.name)).toEqual(["fs.flag", "disk.x", "app.forking"]);
@@ -598,8 +598,8 @@ describe("the strategies a section must follow", () => {
     test("a keyword standing for the required ones: the dev of a static address naming its network is not asked", () => {
         // The addressing group of an ip.netns, as the daemon serves it.
         const NETNS = {id: "addressing", name: "Addressing", required: true, strategies: [
-            {id: "static", name: "Static address", uses: ["name"], excludes: ["addr"], requires: ["dev"], requiresUnless: ["network"], when: []},
-            {id: "ipam", name: "Address drawn from a network", uses: ["network", "addr"], excludes: ["name"], requires: [], requiresUnless: [], when: []},
+            {id: "static", name: "Static address", uses: ["name"], excludes: ["addr"], requires: ["dev"], requires_unless: ["network"], when: []},
+            {id: "ipam", name: "Address drawn from a network", uses: ["network", "addr"], excludes: ["name"], requires: [], requires_unless: [], when: []},
         ]};
         const netnsNeeds = (section, chosen = {}) =>
             strategyRequirements([NETNS], section, designLookup(section, [section]), chosen).map((n) => [n.strategy?.id ?? null, n.option ?? null]);

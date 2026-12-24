@@ -44,7 +44,7 @@ const DOCS = {
     'fs#1 mnt_opt': [{section: 'fs', option: 'mnt_opt', types: ['xfs'], text: 'xfs options.'}],
     'app#1 start': [
         {section: 'app', option: 'start', types: ['forking'], text: 'Forking start.'},
-        {section: 'app', option: 'start', types: ['simple'], text: 'Simple start.', deprecated: '3.0', replacedBy: 'app.run'},
+        {section: 'app', option: 'start', types: ['simple'], text: 'Simple start.', deprecated: '3.0', replaced_by: 'app.run'},
     ],
 };
 

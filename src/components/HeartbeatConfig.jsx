@@ -181,7 +181,7 @@ export function HeartbeatWizard({name, nodes, onClose, onSaved}) {
     /** A field of a keyword: its help under it, its default as a placeholder. */
     const field = (key, label, kind) => {
         const keyword = help(key.split("@")[0]);
-        const placeholder = keyword?.defaultText || keyword?.default || "";
+        const placeholder = keyword?.default_text || keyword?.default || "";
         if (kind === "bool") {
             return (
                 <div key={key}>

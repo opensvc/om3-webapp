@@ -4042,7 +4042,7 @@
       },
       "avail": {
         "term": "Disponibilité",
-        "definition": "L'objet tourne-t-il (avail) ? Seules les ressources indispensables comptent. up : démarré. down : arrêté. warn : partiellement démarré, ou démarré à trop d'endroits. stdby up : seules les ressources standby tournent. n/a : rien à démarrer."
+        "definition": "L'objet tourne-t-il (avail) ? Seules les ressources indispensables comptent. up : démarré. down : arrêté. warn : partiellement démarré, ou démarré à trop d'endroits. standby : seules les ressources standby tournent. n/a : rien à démarrer."
       },
       "overall": {
         "term": "État global",

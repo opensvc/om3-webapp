@@ -21,8 +21,8 @@ export const VALIDATION_KEY = "config_validation";
  * of its own; Config, what its configuration says.
  */
 export const STATE_FIELDS = [
-    {key: "avail", param: "avail", group: "state", order: ["up", "down", "warn", "stdby up", "stdby down", "n/a", "undef"]},
-    {key: "overall", param: "overall", group: "state", order: ["up", "down", "warn", "stdby up", "stdby down", "n/a", "undef"]},
+    {key: "avail", param: "avail", group: "state", order: ["up", "down", "warn", "standby", "stdby up", "stdby down", "n/a", "undef"]},
+    {key: "overall", param: "overall", group: "state", order: ["up", "down", "warn", "standby", "stdby up", "stdby down", "n/a", "undef"]},
     {key: "provisioned", param: "provisioned", group: "state", order: ["mixed", "true", "false", "n/a", "undef"]},
     {key: "frozen", param: "frozen", group: "state", order: ["mixed", "frozen", "unfrozen", "n/a"]},
     {key: "placement_state", param: "placement", group: "state", order: ["optimal", "non-optimal", "n/a", "undef"]},

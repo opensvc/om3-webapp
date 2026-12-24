@@ -51,6 +51,7 @@ describe("quietReason and isProblem", () => {
   test("down: stopped on purpose, or passive, its object up on another node; else a problem", () => {
     expect(quietReason("down", true, "down")).toBe("stopped");
     expect(quietReason("down", false, "up")).toBe("passive");
+    expect(quietReason("down", false, "standby")).toBe("passive");
     expect(quietReason("down", false, "stdby up")).toBe("passive");
     expect(quietReason("down", false, "down")).toBeNull();
     expect(quietReason("up", true, "up")).toBeNull();
@@ -60,6 +61,15 @@ describe("quietReason and isProblem", () => {
     expect(quietReason("stdby down", false, "up")).toBeNull();
     expect(quietReason("stdby down", false, "down")).toBeNull();
     expect(quietReason("stdby down", true, "up")).toBe("stopped");
+  });
+
+  test("down with a standby resource down, as an agent from 3.0.4 says it: as stdby down", () => {
+    expect(quietReason("down", false, "up", true)).toBeNull();
+    expect(quietReason("down", true, "up", true)).toBe("stopped");
+    const quiet = (resource: Record<string, object>) =>
+      instanceLines({ "ns1/svc/a": { n1: { avail: "down", overall: "down", resource } } }, {}, {}, { "ns1/svc/a": { avail: "up" } })[0]!.quiet;
+    expect(quiet({ "disk#1": { status: "down", standby: true }, "fs#1": { status: "down" } })).toBeNull();
+    expect(quiet({ "disk#1": { status: "n/a", standby: true }, "fs#1": { status: "down" } })).toBe("passive");
   });
 
   const line = (over: object) => ({

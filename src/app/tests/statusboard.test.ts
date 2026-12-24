@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, test, vi } from "vitest";
-import { buildBoard, marker, mixedStates, plainMarker, resourceNotes, splitLabels, statusGroups, statusSpanOf, words, type Board, type ObjectData, type Text } from "../statusboard";
+import { buildBoard, hasStandbyDown, marker, mixedStates, plainMarker, resourceNotes, splitLabels, statusGroups, statusSpanOf, words, type Board, type ObjectData, type Text } from "../statusboard";
 import { selectionEdges } from "../StatusBoard";
 import dns from "./fixtures/system-svc-dns.json";
 import foo001 from "./fixtures/root-svc-foo001.json";
@@ -497,5 +497,57 @@ describe("statusGroups", () => {
   test("none said by an agent that predates it, nor without a status", () => {
     expect(statusGroups({ avail: "up", resource: { "fs#1": { status: "up" } } })).toEqual([]);
     expect(statusGroups(undefined)).toEqual([]);
+  });
+});
+
+describe("the standby statuses", () => {
+  const context = { quiet: true, placementNonOptimal: false };
+  const icon = (st: string, standbyDown = false) => {
+    const { text, tone } = statusSpanOf(st, context, standbyDown);
+    return [text, tone];
+  };
+
+  test("an agent from 3.0.4 and one before are drawn the same", () => {
+    expect(icon("standby")).toEqual(["o", "secondary"]);
+    expect(icon("stdby up")).toEqual(icon("standby"));
+    expect(icon("down")).toEqual(["X", "secondary"]);
+    expect(icon("down", true)).toEqual(["x", "error"]);
+    expect(icon("stdby down")).toEqual(icon("down", true));
+  });
+
+  test("a standby resource down: of the instance or of its guest, neither optional nor a sync", () => {
+    const down = (rid: string, over = {}) => ({ avail: "down", resource: { [rid]: { status: "down", standby: true, ...over } } });
+    expect(hasStandbyDown(down("disk#1"))).toBe(true);
+    expect(hasStandbyDown(down("disk#1", { standby: false }))).toBe(false);
+    expect(hasStandbyDown(down("disk#1", { optional: true }))).toBe(false);
+    expect(hasStandbyDown(down("disk#1", { status: "up" }))).toBe(false);
+    expect(hasStandbyDown(down("sync#1"))).toBe(false);
+    expect(hasStandbyDown({ avail: "down", encap: { "container#1": down("fs#1") } })).toBe(true);
+    expect(hasStandbyDown({ avail: "stdby down" })).toBe(true);
+    expect(hasStandbyDown(undefined)).toBe(false);
+  });
+
+  test("a drbd left secondary counts up in a mix, its instance in warn", () => {
+    expect(mixedStates({ resource: { "disk#1": { status: "standby", standby: true }, "fs#1": { status: "down" } } })).toBe(
+      "mixed resource states: disk#1 up, fs#1 down",
+    );
+  });
+
+  test("the board: the instance and its resource, red where a standby resource is down", () => {
+    const board = buildBoard({
+      path: "ns1/svc/web",
+      object: {
+        avail: "up",
+        scope: ["n1", "n2"],
+        up_instances_count: 1,
+        instance: {
+          n1: { status: { avail: "up", resource: { "disk#1": { status: "up", standby: true, type: "disk.drbd" } } } },
+          n2: { status: { avail: "down", resource: { "disk#1": { status: "down", standby: true, type: "disk.drbd" } } } },
+        },
+      } as ObjectData,
+    });
+    const cell = (kind: string) => board.rows.find((r) => r.kind === kind)!.cells[1]![0]!;
+    expect([cell("instance").text, cell("instance").tone]).toEqual(["x", "error"]);
+    expect([cell("resource").text, cell("resource").tone]).toEqual(["x", "error"]);
   });
 });

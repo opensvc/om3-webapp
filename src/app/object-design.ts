@@ -35,7 +35,7 @@ export interface DesignKeyword {
   /**
    * The resources of the object its value names: of these driver groups (any when
    * none), one (`rid`), several (`rids`), or with the states a requirement waits for
-   * (`requires`, `container#db(up) fs#1(down,stdby down)`).
+   * (`requires`, `container#db(up) fs#1(down,n/a)`).
    */
   references?: { groups?: string[]; shape?: "rid" | "rids" | "requires" };
   /** The conditions it applies under: `topology=flex`, `.mode=ovs` (of its own section). */

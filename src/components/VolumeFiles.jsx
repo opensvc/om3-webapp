@@ -23,7 +23,7 @@ import {InstalledFrom, VolumeFileDialog} from "./VolumeFileDialog";
 export const FILES_KINDS = ["vol"];
 
 /** The avails a volume is read and written with. */
-const AVAILABLE = ["up", "stdby up", "n/a"];
+const AVAILABLE = ["up", "standby", "stdby up", "n/a"];
 
 /** The mark is set after the last byte, by the node, on its clock: written later, the file was changed since. */
 const CHANGED_AFTER_MS = 0;
